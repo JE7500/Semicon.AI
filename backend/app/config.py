@@ -6,6 +6,8 @@ class Settings(BaseSettings):
 
     model_endpoint: str = ""
     model_api_token: str = ""
+    api_token: str = ""
+    environment: str = "development"
     model_timeout_seconds: float = 180.0
 
 
