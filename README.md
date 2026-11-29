@@ -135,6 +135,8 @@ Expose the worker only through a private/authenticated tunnel. Do not publish th
 
 ## API endpoints
 
+All `/v1/*` application endpoints require the bearer token configured as `SEMICON_API_TOKEN`. The Vite development proxy reads this value from the repository-root `.env` and forwards it server-side; it is not embedded in the browser bundle. Requests are rate-limited in-process (10 generation requests/minute and 30 other POST requests/minute per client IP). This simple limiter is intended for a single development process, not as a substitute for a production gateway.
+
 Application endpoints require:
 
 ```http
@@ -184,7 +186,9 @@ This report should not be described as live distributed training, a deployed fed
 - Keep the application API token and model-worker token separate.
 - Use HTTPS and a private/authenticated tunnel for remote model-worker access.
 - The verification endpoint executes submitted HDL through local compiler/simulator processes. Use it only with trusted input on a local development machine. Do not expose verification to untrusted public traffic until it runs inside a properly isolated sandbox with resource limits.
-- For any public deployment, configure authentication, rate limiting, request limits, logging, and an isolated verification environment before accepting external users.
+- Set `SEMICON_ENVIRONMENT=production` for a production backend. The current local verification endpoint then refuses to execute submitted HDL; do not re-enable public HDL execution without a separate isolated worker/container with CPU, memory, process and wall-clock limits.
+- The built-in rate limiter is in-memory and per-process. Use a reverse proxy/API gateway with shared rate limits for multi-worker or public deployment.
+- Configure HTTPS, secret management, request-size limits, monitoring and an isolated verification environment before accepting external users.
 
 ## Repository layout
 
