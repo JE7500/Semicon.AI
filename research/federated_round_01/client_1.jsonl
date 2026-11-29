@@ -1,0 +1,4 @@
+{"instruction":"Design a 3-bit bitwise XOR circuit with inputs a and b and output y.","input":"","module_name":"xor_3bit","output":"module xor_3bit(\n    input [2:0] a, b,\n    output [2:0] y\n);\n    assign y = a ^ b;\nendmodule"}
+{"instruction":"Design a 5-bit bitwise XOR circuit with inputs a and b and output y.","input":"","module_name":"xor_5bit","output":"module xor_5bit(\n    input [4:0] a, b,\n    output [4:0] y\n);\n    assign y = a ^ b;\nendmodule"}
+{"instruction":"Design a 7-bit bitwise XOR circuit with inputs a and b and output y.","input":"","module_name":"xor_7bit","output":"module xor_7bit(\n    input [6:0] a, b,\n    output [6:0] y\n);\n    assign y = a ^ b;\nendmodule"}
+{"instruction":"Design a 9-bit bitwise XOR circuit with inputs a and b and output y.","input":"","module_name":"xor_9bit","output":"module xor_9bit(\n    input [8:0] a, b,\n    output [8:0] y\n);\n    assign y = a ^ b;\nendmodule"}
