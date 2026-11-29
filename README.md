@@ -175,6 +175,14 @@ Send this JSON to `POST /v1/generate` with the bearer token. The model may still
 
 The Kaggle notebook runtime uses Python. Jupyter is the notebook format/interface, not the programming language. The application currently generates Verilog RTL only; VHDL generation and verification are not integrated. The verification engine uses Icarus Verilog and VVP.
 
+## Research artifacts
+
+The original Kaggle research record is preserved at [kaggle/Semicon_AI_Research_Record.ipynb](kaggle/Semicon_AI_Research_Record.ipynb). A source-derived record of the one-round federated LoRA experiment is organized under [research/federated_round_01/](research/federated_round_01/), including the per-client training records, held-out evaluation records, baseline and post-aggregation token-loss reports, provenance, and SHA-256 checksums.
+
+The original 153 MB binary round archive contains the three client LoRA states, aggregated global adapter, exported adapter, and execution reports. It is intentionally kept outside ordinary Git history because GitHub blocks regular Git files over 100 MB. The archive is supplied separately with this project handoff; its SHA-256 is recorded in the research manifest. The baseline adapter backup ZIP is referenced in the notebook output but was not included in the uploaded source files, so it is not represented as an available binary artifact.
+
+**Interpretation:** the experiment is a one-round, single-GPU sequential simulation of three logical clients, using 12 generated training examples and 3 generated evaluation examples. The reported 15.7955% reduction is in teacher-forced token-weighted language-model loss on those three examples; it is not a measured improvement in RTL functional correctness or generalization.
+
 ## HDL and verification scope
 
 - The currently integrated verification engine uses Icarus Verilog and VVP.
