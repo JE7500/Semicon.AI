@@ -75,7 +75,7 @@ docs/_build/
 .pybuilder/
 target/
 
-# Jupyter Notebook
+# Notebook checkpoints
 .ipynb_checkpoints
 
 # IPython
