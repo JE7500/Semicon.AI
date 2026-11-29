@@ -658,19 +658,19 @@ async function handleVerify() {
                 </> : <p>No generation request recorded since this page was loaded. Run RTL generation to collect a real diagnostic.</p>}
               </section>
               <section className="panel fl-section">
-                <div className="panel-kicker">RECORDED NOTEBOOK CONFIGURATION · NOT LIVE TELEMETRY</div>
+                <div className="panel-kicker">KAGGLE MODEL WORKER · RECORDED CONFIGURATION</div>
                 <h2>Model and adapter</h2>
                 <div className="fl-table-wrap"><table className="fl-table"><tbody>
-                  {[["Base model", "codellama/CodeLlama-7b-hf"], ["Quantization", "4-bit NF4, double quantization, FP16 compute"], ["Recorded GPU", "NVIDIA Tesla T4"], ["Baseline adapter", "default (inference mode)"], ["LoRA rank / alpha", "16 / 32"], ["LoRA dropout", "0.05"], ["Target projections", "q_proj, v_proj"], ["Supported application HDL", "Verilog; VHDL not integrated"], ["Federated adapter", "Round 1 exported; not deployed by default"]].map(([label,value]) => <tr key={label}><th scope="row">{label}</th><td>{value}</td></tr>)}
+                  {[["Base model", "codellama/CodeLlama-7b-hf"], ["Quantization", "4-bit NF4, double quantization, FP16 compute"], ["Worker runtime", "Kaggle GPU · Python"], ["Recorded GPU", "NVIDIA Tesla T4"], ["Baseline adapter", "default (inference mode)"], ["LoRA rank / alpha", "16 / 32"], ["LoRA dropout", "0.05"], ["Target projections", "q_proj, v_proj"], ["Supported application HDL", "Verilog only; VHDL not integrated"], ["Federated adapter", "Round 1 exported; not deployed by default"]].map(([label,value]) => <tr key={label}><th scope="row">{label}</th><td>{value}</td></tr>)}
                 </tbody></table></div>
-                <p>Source: recorded Kaggle notebook execution 101, 103, 133 and 143. Adapter switching and live GPU telemetry are not available through the current API.</p>
+                <p>Source: Kaggle experiment records (executions 101, 103, 133 and 143). Adapter switching and live GPU telemetry are not available through the current API.</p>
                 <button className="secondary-button" onClick={() => setActivePage("federated")}>View federated experiment</button>
               </section>
             </div>
           ) : (
             <div className="fl-dashboard">
               <section className="panel fl-section">
-                <div className="panel-kicker">SEMICON.AI 2.0 · RESEARCH PROTOTYPE</div>
+                <div className="panel-kicker">SEMICON.AI · RESEARCH PROTOTYPE</div>
                 <h2>Engineering overview</h2>
                 <div className="fl-metrics">
                   <div className="fl-metric"><span>Local API</span><strong>{backendStatus === "checking" ? "Checking" : backendStatus === "offline" ? "Unavailable" : "Reachable"}</strong></div>
@@ -686,13 +686,13 @@ async function handleVerify() {
                   {[["generator","RTL Generator","Generate and edit Verilog from a circuit description."],["verification","Verification","Paste or reuse RTL and run the existing compilation and simulation API."],["model","AI Model","Inspect recorded model configuration and latest inference diagnostics."],["federated","Federated Learning","Explore the saved one-round LoRA experiment."]].map(([id,label,description]) => <div className="fl-metric" key={id}><h2>{label}</h2><p>{description}</p><button className="secondary-button" onClick={() => setActivePage(id)}>Open {label}</button></div>)}
                 </div>
               </section>
-              <section className="panel fl-section"><h2>Current scope</h2><p>Verilog generation and simulation are integrated. Automatic testbench generation is limited to supported circuit families. Model instruction compliance is not guaranteed. VHDL integration, live federated training, adapter selection and general correction remain pending.</p></section>
+              <section className="panel fl-section"><h2>Current scope</h2><p>Verilog generation and Icarus Verilog simulation are integrated. Automatic testbench generation is limited to supported circuit families. Model instruction compliance is not guaranteed. VHDL generation and verification, live federated training, adapter selection and general correction remain pending.</p></section>
             </div>
           )}
 
           <footer className="page-footer">
-            <span>SEMICON.AI 2.0</span>
-            <span>AI-POWERED VERILOG GENERATION & VERIFICATION</span>
+            <span>SEMICON.AI</span>
+            <span>AI-POWERED VERILOG RTL GENERATION & VERIFICATION</span>
           </footer>
         </div>
       </main>
