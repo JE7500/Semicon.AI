@@ -1,0 +1,48 @@
+{
+  "round": 1,
+  "learning_rate": 0.0001,
+  "local_epochs": 1,
+  "clients": {
+    "client_1": {
+      "samples": 4,
+      "optimizer_steps": 4,
+      "step_losses": [
+        0.7468084096908569,
+        0.662343442440033,
+        0.6372718811035156,
+        0.5917421579360962
+      ],
+      "mean_training_loss": 0.6595414727926254,
+      "parameter_delta_l2": 0.8499236492991764,
+      "training_seconds": 2.16942907000066
+    },
+    "client_2": {
+      "samples": 4,
+      "optimizer_steps": 4,
+      "step_losses": [
+        0.705046534538269,
+        0.6052210927009583,
+        0.5679373741149902,
+        0.5289145708084106
+      ],
+      "mean_training_loss": 0.601779893040657,
+      "parameter_delta_l2": 0.7999098134323694,
+      "training_seconds": 1.8250333310006681
+    },
+    "client_3": {
+      "samples": 4,
+      "optimizer_steps": 4,
+      "step_losses": [
+        0.58287113904953,
+        0.5387537479400635,
+        0.5051533579826355,
+        0.4692518413066864
+      ],
+      "mean_training_loss": 0.5240075215697289,
+      "parameter_delta_l2": 0.8308586358348211,
+      "training_seconds": 2.2569431929996426
+    }
+  },
+  "baseline_unchanged": true,
+  "total_seconds": 7.170808066000063
+}
