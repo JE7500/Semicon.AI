@@ -1,63 +1,219 @@
 # Semicon.AI
 
-Semicon.AI: Generative AI Framework for Automated Semiconductor Chip Design 
-Semicon.AI is an intelligent assistant designed to automate the Register Transfer Level (RTL) coding process. By leveraging Large Language Models (LLMs), this framework addresses the critical shortage of VLSI engineers and reduces human syntax errors in Hardware Description Languages (HDLs) like Verilog.Project Overviewtraditional chip design cycles are lengthy, expensive, and prone to errors. It serves as a "Copilot" for hardware engineers, specializing in generating syntactically accurate Verilog code from natural language prompts.
+Semicon.AI is a research prototype for generating Verilog RTL from natural-language hardware specifications and checking designs with generated testbenches and Icarus Verilog simulation.
 
-Key Results:-
+The repository contains a React frontend, a FastAPI backend, a separate GPU inference service intended to run in Google Colab, and a Verilog verification engine.
 
-110x Speedup: Generated a 4-bit Counter in 8 seconds, compared to ~15 minutes for a human engineer.
+> **Project status:** This is a working prototype, not a production-ready hosted service. RTL returned by a language model must be reviewed and verified. The model adapter is not distributed in this repository.
 
-94.2% Syntax Accuracy: Performs comparably to human experts (98.6%) in producing compilable code.
+## What is included
 
-Intelligent Inference: Successfully inferred complex control signals like asynchronous resets and clock-edge sensitivity in 87% of test cases.
+- **RTL generation:** The backend forwards specifications to a separately hosted model worker. The worker loads CodeLlama 7B with the project's LoRA adapter.
+- **Testbench generation:** A deterministic testbench generator is available for supported Verilog circuit families. Coverage is not universal.
+- **Simulation:** The verification engine compiles Verilog with Icarus Verilog and runs the result with VVP.
+- **Frontend:** A React/Vite interface for RTL generation, testbench generation, and verification.
+- **Federated-learning report:** The UI displays a saved experiment report. It is evidence of a one-round, single-GPU sequential simulation with three logical clients and synthetic records; it is not live multi-device federated training and does not establish privacy guarantees.
 
-Technical Architecture:- 
+## Architecture
 
-The system is built on a Transformer Decoder architecture utilizing CodeLlama-7B as the backbone. we efficiently Fine-Tuning by Low-Rank Adaptation technique (LoRA) to specialize the model for hardware design without massive computational costs, we employed Low-Rank Adaptation (LoRA):Frozen Weights: Retains general coding knowledge from the pre-trained model.
+```text
+React / Vite frontend
+        |
+        | /api (development proxy)
+        v
+FastAPI backend
+   |                 |
+   |                 +--> Testbench generator
+   |                 |
+   |                 +--> Icarus Verilog + VVP verification
+   |
+   +--> Authenticated HTTP request
+            |
+            v
+      Colab GPU model worker
+            |
+            +--> CodeLlama 7B base model
+            +--> LoRA adapter stored separately
+```
 
-Trainable Adapters:-
+## Requirements
 
-Injected small rank decomposition matrices into attention layers to learn Verilog/VHDL nuances.
+- Python 3.10 or newer
+- Node.js and npm versions supported by the Vite version in `frontend/package.json`
+- Icarus Verilog, with both `iverilog` and `vvp` available on PATH
+- A CUDA-enabled Google Colab runtime (for the supplied model-worker setup)
+- Access to the base model and the existing LoRA adapter (for AI generation)
 
-Dataset Details:-
+The frontend and local verification interface can be started without loading the model, but the AI generation endpoint requires a reachable model worker.
 
-The model was trained on a curated composite dataset of 18,500+ Verilog modules derived from Verilog Gen, OpenCores, and high-rated GitHub repositories.
+## Run locally (Windows PowerShell)
 
-https://github.com/klyone/opencores-ip
+Run commands from the repository root unless stated otherwise.
 
-https://github.com/shailja-thakur/V-Gen
+### 1. Create the Python environment
 
-https://github.com/Triton-VSI/VerilogEval
+```powershell
+py -3.10 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r backend\requirements.txt
+```
 
-The Data Distribute in certain category on the modules:-
+### 2. Configure environment variables
 
-Arithmetic Units (35%):- ALUs, Adders, Multipliers.
+Create a private root-level `.env` file. The backend reads `.env` from its current working directory.
 
-Sequential Logic (25%):- Counters, Shift Registers, Flip-Flops.
+```powershell
+Copy-Item backend\.env.example .env
+notepad .env
+```
 
-Control Logic (20%):- Finite State Machines (FSMs).
+Generate a new backend-to-frontend API token:
 
-Interfaces (20%):- UART, SPI, I2C Controllers.
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
 
-Repository StructureFinal_Model_Inference.ipynb:- The main working notebook for RTL generation.
+Put the generated value in `SEMICON_API_TOKEN`. Do not use the example placeholder as a real token.
 
-archived_attempts and v1_failed_attempts:- Contains earlier iterations and experimental code that helped refine the final model.assets/: Diagrams and screenshots of the MVP Command Center.
+Configure the model-worker values when the Colab service is ready:
 
-How to Use Open the Final_Model_Inference.ipynb in Google Colab.
+- `SEMICON_MODEL_ENDPOINT`: the base URL of the private model-worker tunnel, without `/v1/generate`
+- `SEMICON_MODEL_API_TOKEN`: the same secret configured in the Colab worker
+- `SEMICON_MODEL_TIMEOUT_SECONDS`: request timeout in seconds
 
-Follow the internal prompts to input a natural language description (e.g., "Create a 4-bit synchronous counter with asynchronous reset").
+Keep `SEMICON_API_TOKEN` and `SEMICON_MODEL_API_TOKEN` separate. The first protects the application API; the second authenticates the backend to the model worker.
 
-The system will tokenize the prompt and generate the corresponding Verilog/VHDL output.
+### 3. Install and check Icarus Verilog
 
-Author :- Sparsh Pandit 
+Install Icarus Verilog for your operating system and confirm both commands work:
 
+```powershell
+iverilog -V
+vvp -V
+```
 
+If either command is not found, add the Icarus Verilog installation directory to PATH and restart the terminal.
 
-![(Semicon AI Image)](https://github.com/user-attachments/assets/d89e28c2-f691-4f24-97de-abaa2f9f3885)
+### 4. Start the backend
 
+From the repository root:
 
+```powershell
+python -m uvicorn backend.app.main:app --reload --host 127.0.0.1 --port 8001
+```
 
-![Semicon AI_elastration](https://github.com/user-attachments/assets/6dca94a7-c7cd-4409-ac4c-d2ee179a9d7e)
+The health endpoint is available at `http://127.0.0.1:8001/health`.
 
+### 5. Start the frontend
 
+Open a second terminal:
 
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite (normally `http://localhost:5173`).
+
+The Vite development proxy forwards `/api` requests to the backend and adds the backend API token on the server side. The token is not intended to be placed in React code or browser-visible `VITE_*` variables.
+
+## Model worker setup
+
+The model worker is separate from the FastAPI application and is designed for a GPU-backed Colab runtime. It loads the existing CodeLlama base model and LoRA adapter from Google Drive.
+
+Follow [colab/README.md](colab/README.md) for the setup steps. You must supply the exact base-model ID and adapter directory from your existing training/inference notebook. The adapter weights are not included in this Git repository.
+
+The model worker requires these environment variables:
+
+- `BASE_MODEL_ID`
+- `LORA_ADAPTER_PATH`
+- `SEMICON_MODEL_API_TOKEN`
+
+Expose the worker only through a private/authenticated tunnel. Do not publish the token in a notebook, frontend bundle, Git commit, or screenshot.
+
+## API endpoints
+
+Application endpoints require:
+
+```http
+Authorization: Bearer <SEMICON_API_TOKEN>
+```
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/health` | Backend health and model configuration status |
+| POST | `/v1/generate` | Generate RTL through the configured model worker |
+| POST | `/v1/generate-testbench` | Generate a testbench for supported Verilog designs |
+| POST | `/v1/verify` | Compile and simulate supplied Verilog RTL and testbench |
+| POST | `/v1/generate-and-verify` | Generate RTL and run verification with a supplied testbench |
+
+Example generation request:
+
+```json
+{
+  "specification": "Design a 4-bit synchronous up counter with active-high synchronous reset and enable.",
+  "hdl": "verilog",
+  "module_name": "counter4",
+  "constraints": [
+    "Use input ports clk, reset and enable.",
+    "Use output reg [3:0] count."
+  ]
+}
+```
+
+Send this JSON to `POST /v1/generate` with the bearer token. The model may still return incomplete or incorrect HDL; inspect the result and run verification before use.
+
+## HDL and verification scope
+
+- The currently integrated verification engine uses Icarus Verilog and VVP.
+- Automatic testbench generation supports selected circuit families; it is not a general-purpose testbench generator.
+- The model-worker API accepts a VHDL selection, but the supplied VHDL prompt path is experimental. VHDL generation and simulation are not established as an end-to-end verified feature.
+- A successful compile proves syntax/elaboration for that run. A passing testbench only checks the cases written in that testbench; it does not prove correctness for every possible input or hardware condition.
+
+## Federated-learning experiment
+
+The Federated Learning page reads `frontend/src/federated_report.json`, a saved report from an experiment. The report describes one round, three logical clients, synthetic training records, and a sample-weighted parameter aggregation. The displayed loss is teacher-forced RTL completion loss, not functional RTL accuracy.
+
+This report should not be described as live distributed training, a deployed federated adapter, a privacy guarantee, or proof of improved functional correctness.
+
+## Security notes
+
+- Never commit `.env`, API tokens, model credentials, or adapter weights.
+- Keep the application API token and model-worker token separate.
+- Use HTTPS and a private/authenticated tunnel for remote model-worker access.
+- The verification endpoint executes submitted HDL through local compiler/simulator processes. Use it only with trusted input on a local development machine. Do not expose verification to untrusted public traffic until it runs inside a properly isolated sandbox with resource limits.
+- For any public deployment, configure authentication, rate limiting, request limits, logging, and an isolated verification environment before accepting external users.
+
+## Repository layout
+
+```text
+backend/
+  app/
+    config.py          Environment configuration
+    main.py            FastAPI application and API routes
+  requirements.txt
+colab/
+  README.md             GPU worker setup
+  serve_model.py        Colab inference service
+  requirements.txt
+frontend/
+  src/
+    App.jsx
+    App.css
+    federated_report.json
+  package.json
+verification/
+  engine.py              Icarus Verilog/VVP execution
+  rtl/                   Example RTL designs
+  testbench/             Example testbenches
+```
+
+## Contributing and reporting issues
+
+When reporting a failure, include the circuit specification, HDL language, generated RTL, testbench, compiler output, simulator output, and the relevant environment details. Remove tokens, private URLs, and personal information before sharing logs.
+
+---
+
+Semicon.AI is intended as an engineering research prototype. Review generated hardware descriptions and verify them against the intended specification before synthesis or deployment.
