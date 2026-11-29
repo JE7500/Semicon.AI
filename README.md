@@ -121,7 +121,7 @@ The Vite development proxy forwards `/api` requests to the backend and adds the 
 
 ## Kaggle model worker setup
 
-The active GPU inference worker is the Python notebook at [kaggle/Semicon_AI_Kaggle_Worker.ipynb](kaggle/Semicon_AI_Kaggle_Worker.ipynb). Setup instructions are in [kaggle/README.md](kaggle/README.md).
+The active GPU inference worker is the Python notebook at [kaggle/Semicon_AI_Kaggle_Worker.ipynb](kaggle/Semicon_AI_Kaggle_Worker.ipynb). The original 84-cell Kaggle experiment and its recorded execution results are preserved separately as [kaggle/Semicon_AI_Research_Record.ipynb](kaggle/Semicon_AI_Research_Record.ipynb). Setup instructions are in [kaggle/README.md](kaggle/README.md).
 
 The notebook loads the existing `codellama/CodeLlama-7b-hf` base model and the existing LoRA adapter attached as the Kaggle dataset `sparshpandit9/semicon-ai-adapter`. It does not retrain or replace the adapter.
 
