@@ -1,0 +1,79 @@
+{
+  "project": "Semicon.AI",
+  "artifact_set": "Federated LoRA Round 1 research artifacts",
+  "recorded_run_timestamp": "2026-11-29 15:02:07 (filename timestamp; timezone not asserted)",
+  "source_notebook": "semicon-ai(1).ipynb (84 cells; 78 executed cells)",
+  "preserved_notebook": "kaggle/Semicon_AI_Research_Record.ipynb",
+  "source_archive": {
+    "filename": "round_01_20261129_150207.zip",
+    "size_bytes": 153057597,
+    "sha256": "56e669c2599a035312e15dd003d1cab6eb6010ced4264dfcb5cee610730a6a76"
+  },
+  "method": "Sample-weighted FedAvg over LoRA parameters",
+  "execution": "Single-GPU sequential client simulation",
+  "rounds_completed": 1,
+  "logical_clients": 3,
+  "training_records": 12,
+  "evaluation_records": 3,
+  "client_record_ids": {
+    "client_1": [
+      "xor_3bit",
+      "xor_5bit",
+      "xor_7bit",
+      "xor_9bit"
+    ],
+    "client_2": [
+      "mux_2bit",
+      "mux_4bit",
+      "mux_6bit",
+      "mux_8bit"
+    ],
+    "client_3": [
+      "counter_3bit",
+      "counter_5bit",
+      "counter_6bit",
+      "counter_7bit"
+    ]
+  },
+  "evaluation_record_ids": [
+    "xor_11bit",
+    "mux_10bit",
+    "counter_8bit"
+  ],
+  "baseline_mean_token_weighted_loss": 0.5951563568597429,
+  "federated_mean_token_weighted_loss": 0.5011484530869494,
+  "reported_loss_reduction_percent": 15.795496878973562,
+  "aggregated_tensors": 128,
+  "aggregated_parameters": 8388608,
+  "aggregation_seconds": 0.11878274999980931,
+  "global_adapter_sha256": "bd0b789b720aa7bcbb737abc7c50d1f5ad45e1a6b04c56d6906db620a8e20fa9",
+  "original_inference_adapter_unchanged": true,
+  "redistribution_verified": {
+    "client_1": true,
+    "client_2": true,
+    "client_3": true
+  },
+  "archive_member_sha256": {
+    "client_1.safetensors": "b0d8d7dbb57c7e2ede78006984ebf04d6225522ca16a454812579d0a12945548",
+    "client_2.safetensors": "1ffc68d559f62ce5da5d8f1bed3b72173472accc96394dc5159928775948fb0f",
+    "client_3.safetensors": "b010dc5d9d698ebda9f94960cd6d3177f8631e6041caab5dcb5989194321f1a6",
+    "global_adapter.safetensors": "bd0b789b720aa7bcbb737abc7c50d1f5ad45e1a6b04c56d6906db620a8e20fa9",
+    "federated_report.json": "a38e2dea2580cdc7292b7c61e51b9762b301eac5d2864318fdab8b5a9a6dcd73",
+    "client_metrics.json": "3a49ec0d83a54870da1f2b3c1e7236177cd8b79df5f128cbfb0e8473682337cd",
+    "exported_adapter/fl_demo/adapter_model.safetensors": "028f3dc26904f2b5754a83ca0e86a2506ea983b72abd657c5d4c54e161caad02"
+  },
+  "baseline_adapter_backup": {
+    "recorded_path": "/kaggle/working/semicon_baseline_20261129_143142.zip",
+    "adapter_size_mb": 16.02,
+    "recorded_adapter_sha256": "3f8eb1cfbca70e26509ccdf19fe8a05ee2ef347a57303f692cb4f15160cff2ce",
+    "binary_uploaded": false
+  },
+  "limitations": [
+    "The three clients were simulated sequentially on one Kaggle GPU; this is not execution across three independent devices or organizations.",
+    "The 12 training records and 3 evaluation records are generated examples, not a representative external benchmark.",
+    "The reported metric is teacher-forced token-weighted language-model loss, not RTL compile rate, functional simulation pass rate, or hardware correctness.",
+    "The 15.7955% loss reduction applies only to this one round and this three-record evaluation set.",
+    "The original baseline adapter backup ZIP was recorded as created in the notebook but was not among the uploaded binary files and is not included.",
+    "The original full training dataset and 4.408 GB checkpoint are referenced in notebook outputs but are not included in this artifact package."
+  ]
+}
