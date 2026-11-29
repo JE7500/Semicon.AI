@@ -2,7 +2,7 @@
 
 Semicon.AI is a research prototype for generating Verilog RTL from natural-language hardware specifications and checking designs with generated testbenches and Icarus Verilog simulation.
 
-The repository contains a React frontend, a FastAPI backend, a separate GPU inference service intended to run in Google Colab, and a Verilog verification engine.
+The repository contains a React frontend, a FastAPI backend, a Kaggle GPU inference notebook, and a Verilog verification engine.
 
 > **Project status:** This is a working prototype, not a production-ready hosted service. RTL returned by a language model must be reviewed and verified. The model adapter is not distributed in this repository.
 
@@ -30,7 +30,7 @@ FastAPI backend
    +--> Authenticated HTTP request
             |
             v
-      Colab GPU model worker
+      Kaggle GPU model worker
             |
             +--> CodeLlama 7B base model
             +--> LoRA adapter stored separately
@@ -41,7 +41,7 @@ FastAPI backend
 - Python 3.10 or newer
 - Node.js and npm versions supported by the Vite version in `frontend/package.json`
 - Icarus Verilog, with both `iverilog` and `vvp` available on PATH
-- A CUDA-enabled Google Colab runtime (for the supplied model-worker setup)
+- A Kaggle GPU notebook runtime with internet access (for the supplied model-worker setup)
 - Access to the base model and the existing LoRA adapter (for AI generation)
 
 The frontend and local verification interface can be started without loading the model, but the AI generation endpoint requires a reachable model worker.
@@ -76,10 +76,10 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"
 
 Put the generated value in `SEMICON_API_TOKEN`. Do not use the example placeholder as a real token.
 
-Configure the model-worker values when the Colab service is ready:
+Configure the model-worker values when the Kaggle service is ready:
 
 - `SEMICON_MODEL_ENDPOINT`: the base URL of the private model-worker tunnel, without `/v1/generate`
-- `SEMICON_MODEL_API_TOKEN`: the same secret configured in the Colab worker
+- `SEMICON_MODEL_API_TOKEN`: the same secret configured in the Kaggle worker
 - `SEMICON_MODEL_TIMEOUT_SECONDS`: request timeout in seconds
 
 Keep `SEMICON_API_TOKEN` and `SEMICON_MODEL_API_TOKEN` separate. The first protects the application API; the second authenticates the backend to the model worker.
@@ -119,19 +119,23 @@ Open the local URL printed by Vite (normally `http://localhost:5173`).
 
 The Vite development proxy forwards `/api` requests to the backend and adds the backend API token on the server side. The token is not intended to be placed in React code or browser-visible `VITE_*` variables.
 
-## Model worker setup
+## Kaggle model worker setup
 
-The model worker is separate from the FastAPI application and is designed for a GPU-backed Colab runtime. It loads the existing CodeLlama base model and LoRA adapter from Google Drive.
+The active GPU inference worker is the Python notebook at [kaggle/Semicon_AI_Kaggle_Worker.ipynb](kaggle/Semicon_AI_Kaggle_Worker.ipynb). Setup instructions are in [kaggle/README.md](kaggle/README.md).
 
-Follow [colab/README.md](colab/README.md) for the setup steps. You must supply the exact base-model ID and adapter directory from your existing training/inference notebook. The adapter weights are not included in this Git repository.
+The notebook loads the existing `codellama/CodeLlama-7b-hf` base model and the existing LoRA adapter attached as the Kaggle dataset `sparshpandit9/semicon-ai-adapter`. It does not retrain or replace the adapter.
 
-The model worker requires these environment variables:
+In Kaggle, enable a GPU and internet access, attach the adapter dataset, and create a Kaggle Secret named `SEMICON_MODEL_API_TOKEN`. The worker reads the secret without printing it and requires it as a bearer token on `POST /v1/generate`.
 
-- `BASE_MODEL_ID`
-- `LORA_ADAPTER_PATH`
-- `SEMICON_MODEL_API_TOKEN`
+Set the following in the private root-level backend `.env`:
 
-Expose the worker only through a private/authenticated tunnel. Do not publish the token in a notebook, frontend bundle, Git commit, or screenshot.
+- `SEMICON_MODEL_ENDPOINT`: the authenticated tunnel base URL from the Kaggle session
+- `SEMICON_MODEL_API_TOKEN`: the same secret value stored in Kaggle Secrets
+- `SEMICON_MODEL_TIMEOUT_SECONDS`: request timeout in seconds
+
+The application API token `SEMICON_API_TOKEN` is separate and protects the local FastAPI endpoints. Never put either token in frontend JavaScript or commit it to Git.
+
+The old `colab/` folder is retained as an optional scaffold; it is not the active model-worker path documented for this release.
 
 ## API endpoints
 
@@ -167,11 +171,15 @@ Example generation request:
 
 Send this JSON to `POST /v1/generate` with the bearer token. The model may still return incomplete or incorrect HDL; inspect the result and run verification before use.
 
+## Language support
+
+The Kaggle notebook runtime uses Python. Jupyter is the notebook format/interface, not the programming language. The application currently generates Verilog RTL only; VHDL generation and verification are not integrated. The verification engine uses Icarus Verilog and VVP.
+
 ## HDL and verification scope
 
 - The currently integrated verification engine uses Icarus Verilog and VVP.
 - Automatic testbench generation supports selected circuit families; it is not a general-purpose testbench generator.
-- The model-worker API accepts a VHDL selection, but the supplied VHDL prompt path is experimental. VHDL generation and simulation are not established as an end-to-end verified feature.
+- The active Kaggle model worker accepts Verilog only. VHDL generation and simulation are not integrated.
 - A successful compile proves syntax/elaboration for that run. A passing testbench only checks the cases written in that testbench; it does not prove correctness for every possible input or hardware condition.
 
 ## Federated-learning experiment
@@ -200,7 +208,7 @@ backend/
   requirements.txt
 colab/
   README.md             GPU worker setup
-  serve_model.py        Colab inference service
+  serve_model.py        Kaggle inference service
   requirements.txt
 frontend/
   src/
