@@ -1,16 +1,29 @@
-# React + Vite
+# Semicon.AI frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React and Vite interface for the Semicon.AI RTL generation and verification workflow.
 
-Currently, two official plugins are available:
+## Requirements
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js compatible with the versions in `package.json`
+- The Semicon.AI FastAPI backend running on `http://127.0.0.1:8001`
+- A root-level `.env` containing `SEMICON_API_TOKEN` for the Vite development proxy
 
-## React Compiler
+## Run locally
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+From this directory:
 
-## Expanding the ESLint configuration
+```powershell
+npm ci
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Vite serves the frontend and proxies `/api/*` to the local FastAPI backend. The proxy reads `SEMICON_API_TOKEN` from the repository-root `.env` and adds the bearer header server-side. Do not add API tokens to `VITE_*` variables or frontend source.
+
+## Build and lint
+
+```powershell
+npm run lint
+npm run build
+```
+
+The current interface integrates Verilog generation and Icarus Verilog verification. VHDL support is not integrated.
