@@ -1,0 +1,21 @@
+{
+  "mean_loss": 0.5951563568597429,
+  "target_tokens": 178,
+  "samples": [
+    {
+      "module": "xor_11bit",
+      "loss": 0.6659272313117981,
+      "target_tokens": 46
+    },
+    {
+      "module": "mux_10bit",
+      "loss": 0.6057021617889404,
+      "target_tokens": 51
+    },
+    {
+      "module": "counter_8bit",
+      "loss": 0.5483255386352539,
+      "target_tokens": 81
+    }
+  ]
+}
