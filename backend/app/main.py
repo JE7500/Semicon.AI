@@ -1,9 +1,12 @@
 import asyncio
+import hmac
 import re
+import time
 from typing import Literal
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from .config import settings
@@ -14,6 +17,44 @@ app = FastAPI(
     version="2.0.0-alpha",
     description="API gateway for hardware-aware RTL generation and simulation-based RTL verification.",
 )
+
+
+_rate_windows: dict[tuple[str, str], tuple[int, int]] = {}
+
+
+@app.middleware("http")
+async def protect_api(request: Request, call_next):
+    if not request.url.path.startswith("/v1/"):
+        return await call_next(request)
+
+    token = settings.api_token
+    if not token:
+        return JSONResponse(
+            status_code=503,
+            content={"detail": "API authentication is not configured."},
+        )
+
+    supplied = request.headers.get("authorization", "")
+    expected = f"Bearer {token}"
+    if not hmac.compare_digest(supplied, expected):
+        return JSONResponse(status_code=401, content={"detail": "Unauthorized"})
+
+    if request.method == "POST":
+        client_ip = request.client.host if request.client else "unknown"
+        now = int(time.time() // 60)
+        key = (client_ip, request.url.path)
+        window, count = _rate_windows.get(key, (now, 0))
+        if window != now:
+            window, count = now, 0
+        limit = 10 if request.url.path == "/v1/generate" else 30
+        if count >= limit:
+            return JSONResponse(
+                status_code=429,
+                content={"detail": "Request limit reached. Try again in a minute."},
+            )
+        _rate_windows[key] = (window, count + 1)
+
+    return await call_next(request)
 
 
 class GenerateRequest(BaseModel):
@@ -733,6 +774,11 @@ endmodule
 
 @app.post("/v1/verify", response_model=VerifyResponse)
 async def verify(request: VerifyRequest):
+    if settings.environment == "production":
+        raise HTTPException(
+            status_code=503,
+            detail="Local HDL execution is disabled in production. Use an isolated verification worker.",
+        )
     try:
         engine = VerificationEngine(timeout_seconds=30)
         result = await asyncio.to_thread(
