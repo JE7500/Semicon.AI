@@ -1,6 +1,6 @@
 # Kaggle model worker
 
-The active inference worker is [Semicon_AI_Kaggle_Worker.ipynb](Semicon_AI_Kaggle_Worker.ipynb).
+The active inference worker is [Semicon_AI_Kaggle_Worker.ipynb](Semicon_AI_Kaggle_Worker.ipynb). The original training and federated-learning experiment is preserved in [Semicon_AI_Research_Record.ipynb](Semicon_AI_Research_Record.ipynb); it is a research record, not the notebook to rerun as a clean worker.
 
 ## Before running
 
